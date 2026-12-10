@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI data center delivery tracker</title>
+<meta name="claude:search" content="A tracker comparing contracted versus delivered AI data center capacity for six listed developers and neoclouds, with a phase-by-phase table, a catalyst calendar and a state-by-state directory of public permit registries. It reads like a transit authority performance board: a deep green header with delivery ratios, then filterable tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a transit authority performance board, clinical and dense.
+   IDEA: a service status board where each operator shows promised vs running capacity.
+   PICTURE: delivery-ratio rails, one per company, on the green band.
+   COLOUR and TYPE: deep green #00463c, white, lime-white #e6f5c8, coral #ff6f59 for slippage; Inter Tight + Inter.
+   LAYOUT: finding across the top, ratio rails, ruled figures; tables below. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1513);--ink:light-dark(#10201c,#e4ece9);--mute:light-dark(#5a6b66,#94a6a0);--line:light-dark(#dbe3e0,#24332f);--card:light-dark(#f4f7f6,#131e1b);--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--ok:light-dark(#0b7a5c,#5fd3a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(26px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--g);color:#fff}
+.hero h1{font-size:clamp(28px,4.2vw,46px);max-width:22ch}
+.hero .sub{color:var(--lime);max-width:70ch;margin:12px 0 0;font-size:16px}
+.stamp{font-size:13px;color:#b9d6cc;margin-top:10px}
+.rails{margin-top:28px;display:grid;gap:14px}
+.rail{display:grid;grid-template-columns:150px minmax(0,1fr) 190px;gap:14px;align-items:center}
+.rail b{font-family:"Inter Tight";font-size:17px}
+.track{height:22px;background:rgba(255,255,255,.12);border-radius:3px;position:relative;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--lime);border-radius:3px 0 0 3px}
+.guide{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(135deg,rgba(230,245,200,.55) 0 6px,transparent 6px 12px)}
+.num{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap;text-align:right}
+.num small{display:block;color:#b9d6cc;font-size:12px;white-space:normal}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;margin-top:30px;border-top:1px solid rgba(255,255,255,.25)}
+.figs div{padding:14px 16px 4px 0}
+.figs strong{display:block;font-family:"Inter Tight";font-size:clamp(24px,3vw,32px);white-space:nowrap}
+.figs span{color:#b9d6cc;font-size:13px}
+@media(max-width:600px){.rail{grid-template-columns:1fr;gap:6px}.num{text-align:left}}
+</style>
+<header class="band hero"><div class="wrap">
+<h1 id="finding">Contracted AI capacity is running far ahead of delivery</h1>
+<p class="sub">Delivered or active capacity as a share of contracted capacity, from company filings. The bitcoin-miner developers have each delivered less than an eighth of what they have signed. Everything hinges on 2027–28 build schedules, and in Texas on ERCOT.</p>
+<div class="stamp" id="stamp"></div>
+<div class="rails" id="rails"></div>
+<div class="figs" id="figs"></div>
+</div></header>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.ctl button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.ctl button:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+h2{font-size:clamp(22px,2.6vw,30px)}
+.lede{color:var(--mute);margin:6px 0 0;max-width:80ch}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;font-size:12.5px;color:var(--mute);border-bottom:2px solid var(--line);padding:8px 10px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:10px;white-space:nowrap}
+.s-Delivered{background:#d6f2e4;color:#0b5a43}.s-Partly{background:#e6f5c8;color:#3d5a12}
+.s-To{background:#ffe1db;color:#9a2a17}.s-Under{background:#dbe8ff;color:#1f4a9a}
+.s-Planned{background:#e8ecea;color:#4a5753}.s-Pipeline{background:transparent;color:var(--mute);border:1px dashed var(--mute)}
+.co{font-weight:600;white-space:nowrap}
+.ev{color:var(--mute);font-size:13px;max-width:52ch}
+</style>
+<section class="band"><div class="wrap">
+<h2>Phase by phase</h2>
+<p class="lede">Each signed phase with its target date and the public evidence behind its status. "To confirm" means the date has passed or is imminent and no filing confirms delivery yet. Pipeline rows are not counted in contracted totals.</p>
+<div class="ctl" id="coF" role="group" aria-label="Company filter"></div>
+<div class="scroll"><table class="stack" id="ph"><thead><tr><th>Company</th><th>Site</th><th>Phase / tenant</th><th>MW</th><th>Target</th><th>Status</th><th>Evidence</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+<h2>What to watch, in date order</h2>
+<p class="lede">Regulatory decisions and delivery dates that move the delivered/contracted ratios above.</p>
+<div class="scroll" style="margin-top:14px"><table class="stack" id="cat"><thead><tr><th>Date</th><th>Who</th><th>Event</th><th>Why it matters</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Where the permits are published</h2>
+<p class="lede">Public registries by state for these companies' sites and the other main data center hubs. Air permits for backup generators or onsite gas are the best proxy for real IT load. "To verify" means a known registry whose link has not been checked in this session.</p>
+<div class="scroll" style="margin-top:14px"><table class="stack" id="src"><thead><tr><th>State</th><th>Relevant sites</th><th>Project registry</th><th>Air permits</th><th>Grid / utility</th><th>Checked</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>.notes{color:var(--mute);font-size:13.5px;max-width:90ch}.notes li{margin:4px 0}</style>
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap notes">
+<h3 style="font-size:18px;color:var(--ink)">How to read the numbers</h3>
+<ul>
+<li>The companies count MW differently. Riot and TeraWulf report critical IT MW. Cipher's 700 MW contracted is gross, while its 18 MW delivered is critical IT. CoreWeave reports active vs contracted power, and Nebius reports contracted power (land with power) vs connected power. Read each ratio on its own terms; the ratios are not comparable across companies.</li>
+<li>Digital Realty is an incumbent REIT with a large in-place base. Its ratio shown is pre-leased share of the 1.5 GW under construction, not a delivery ratio.</li>
+<li>Nebius discloses no point-in-time delivered figure. The hatched bar shows its guidance of 0.8–1 GW connected by year-end 2026 against more than 4 GW contracted.</li>
+<li>Sources: company Q3-2026 results and calls, SEC filings, TDLR TABS, ERCOT and PUCT filings, trade press. Refreshed by a scheduled task; each refresh updates the stamp at the top.</li>
+</ul>
+</div></section>
+
+<script type="application/json" id="tracker-data">
+{"updated":"2026-12-10 18:00 London (initial build)",
+"companies":[
+{"id":"Riot","name":"Riot Platforms","del":25,"con":1151,"unit":"IT MW","note":"AMD 25 MW live; Corsicana and Rockdale build-to-suit start Sep–Dec 2027"},
+{"id":"TeraWulf","name":"TeraWulf","del":102,"con":839,"unit":"IT MW","note":"CB-4 (168 MW) rent due Nov–Dec 2026; Justified 401 MW from 2H27"},
+{"id":"Cipher","name":"Cipher Digital","del":18,"con":700,"unit":"IT MW vs gross MW","note":"Barber Lake halls Q4-26 to Q1-27; Stingray 2027"},
+{"id":"CoreWeave","name":"CoreWeave","del":1700,"con":4600,"unit":"active vs contracted power","note":">1.85 GW active targeted for YE 2026"},
+{"id":"Nebius","name":"Nebius","del":null,"guide":900,"con":4000,"unit":"connected (guidance) vs contracted","note":"0.8–1 GW connected guided for YE26; colocation delays pushed revenue into 2027"},
+{"id":"DLR","name":"Digital Realty","del":945,"con":1500,"unit":"pre-leased MW of 1.5 GW under construction","note":"Q3 delivered 50 MW, 95% pre-leased","ratioLabel":"63% pre-leased"}],
+"figures":[
+{"v":"1,151 MW","l":"Riot contracted, 2.2% delivered"},
+{"v":"336 MW","l":"TeraWulf under construction at Lake Mariner"},
+{"v":"$16.6bn","l":"Cipher base-term contracted revenue"},
+{"v":"$132.5bn","l":"CoreWeave revenue backlog (30 Sep)"},
+{"v":"~$27bn","l":"Nebius 2026 capex guidance"}],
+"phases":[
+{"co":"Riot","site":"Rockdale, TX","ph":"AMD initial (Building G)","ten":"AMD","mw":25,"u":"IT","tgt":"Jan–May 2026","stat":"Delivered","ev":"TABS2026009518: $75.1M, completion 5/15/2026, Project Closed. Q2 data center revenue $23.2M.","url":"https://www.tdlr.texas.gov/TABS/Search/Print/TABS2026009518"},
+{"co":"Riot","site":"Rockdale, TX","ph":"AMD expansion, tranche 1","ten":"AMD","mw":10,"u":"IT","tgt":"Nov 2026","stat":"To confirm","ev":"No public confirmation of delivery yet. Check Q4 results and new TABS registrations."},
+{"co":"Riot","site":"Rockdale, TX","ph":"AMD expansion, tranche 2","ten":"AMD","mw":15,"u":"IT","tgt":"May 2027","stat":"Under construction","ev":"Company guidance."},
+{"co":"Riot","site":"Rockdale, TX","ph":"Build-to-suit, phase 1","ten":"Frontier AI lab (Anthropic per Bloomberg)","mw":96,"u":"IT","tgt":"Dec 2027","stat":"Under construction","ev":"20-yr lease, ~$9.1bn. $573M Morgan Stanley interim facility. No TABS record found yet."},
+{"co":"Riot","site":"Rockdale, TX","ph":"Build-to-suit, phase 2","ten":"Same tenant","mw":95,"u":"IT","tgt":"Jun 2028","stat":"Planned","ev":"Full 191 MW by June 2028."},
+{"co":"Riot","site":"Corsicana, TX","ph":"Phase 1 powered pads","ten":"Anthropic PBC (10-Q)","mw":400,"u":"IT","tgt":"Sep 2027","stat":"Under construction","ev":"TABS2026020144 'Project Ditto': $400M, 335,428 sq ft, start 4/27/2026, completion 5/19/2028.","url":"https://www.tdlr.texas.gov/TABS/Projects/TABS2026020144"},
+{"co":"Riot","site":"Corsicana, TX","ph":"Phase 2","ten":"Anthropic PBC","mw":200,"u":"IT","tgt":"Jan 2028","stat":"Planned","ev":"15-yr triple-net land lease, ~$28bn initial term."},
+{"co":"Riot","site":"Corsicana, TX","ph":"Phase 3","ten":"Anthropic PBC","mw":310,"u":"IT","tgt":"Jul 2028","stat":"Planned","ev":"Tenant reimburses ~$4M/MW after each phase."},
+{"co":"TeraWulf","site":"Lake Mariner, NY","ph":"CB-1/2","ten":"Core42 / G42","mw":60,"u":"IT","tgt":"2025–26","stat":"Delivered","ev":"Per COO on the Q3 call."},
+{"co":"TeraWulf","site":"Lake Mariner, NY","ph":"CB-3","ten":"Fluidstack (Anthropic), Google backstop","mw":42,"u":"IT","tgt":"Jun 2026","stat":"Delivered","ev":"Completed early June; activated $600M of Google credit support."},
+{"co":"TeraWulf","site":"Lake Mariner, NY","ph":"CB-4","ten":"Fluidstack","mw":168,"u":"IT","tgt":"Nov–Dec 2026","stat":"To confirm","ev":"Phased handover Nov–Dec; rent expected to start this quarter."},
+{"co":"TeraWulf","site":"Lake Mariner, NY","ph":"CB-5","ten":"Fluidstack","mw":168,"u":"IT","tgt":"Q1 2027","stat":"Under construction","ev":"Cost within $8–10M per IT MW."},
+{"co":"TeraWulf","site":"Hawesville, KY (Justified)","ph":"Campus","ten":"Anthropic, 20 yrs, ~$19bn","mw":401,"u":"IT","tgt":"2H27 → early 2028","stat":"Planned","ev":"Cost $10–12M/MW. 480 MW gross power at site."},
+{"co":"TeraWulf","site":"Kentucky (Muskie)","ph":"Power only, no tenant","ten":"—","mw":null,"u":"","tgt":"—","stat":"Pipeline","ev":"1 GW of contracted power. Abernathy TX (168 MW JV) sold to Fluidstack group."},
+{"co":"Cipher","site":"Black Pearl, TX","ph":"Full site","ten":"AWS, 15 yrs","mw":300,"dmw":18,"u":"gross","tgt":"Aug 2026 → YE26","stat":"Partly delivered","ev":"18 MW critical IT handed over from August, ahead of schedule; further halls through year-end."},
+{"co":"Cipher","site":"Barber Lake (Colorado City), TX","ph":"Full site","ten":"Fluidstack then AI lab; 20 yrs, ~$9.1bn","mw":300,"u":"gross","tgt":"Q4 2026 → Q1 2027","stat":"To confirm","ev":"Delayed by design changes; rent starts hall by hall."},
+{"co":"Cipher","site":"Stingray (Andrews), TX","ph":"Full site","ten":"AWS, 15 yrs","mw":100,"u":"gross","tgt":"2027","stat":"Under construction","ev":"Funded by $810M senior secured notes."},
+{"co":"Cipher","site":"Reveille / Ulysses / Colchis, TX","ph":"Uncontracted","ten":"—","mw":null,"u":"","tgt":"Q3-27 / Q4-27 / 2028","stat":"Pipeline","ev":"Energisation subject to ERCOT; 2.1 GW of studied load in Batch Zero."},
+{"co":"CoreWeave","site":"Multi-site (US, plus India, Indonesia, Spain)","ph":"Portfolio","ten":"Multiple (incl. OpenAI, Meta)","mw":4600,"dmw":1700,"u":"power","tgt":">1.85 GW active by YE26","stat":"Partly delivered","ev":"Added >200 MW active in Q3; >1.3 GW contracted internationally."},
+{"co":"Nebius","site":"Vineland, NJ (DataOne, colo)","ph":"Microsoft capacity","ten":"Microsoft, $17.4bn","mw":300,"u":"IT design","tgt":">50% by YE26, rest Q2 2027","stat":"Partly delivered","ev":"Delayed by power; temporary generation retired. ~50 MW IT per satellite estimate (Epoch, Aug 2026)."},
+{"co":"Nebius","site":"Independence, MO (owned)","ph":"Campus","ten":"—","mw":1100,"u":"power","tgt":"From 2027","stat":"Under construction","ev":"Expanded by 300 MW in Q3."},
+{"co":"Nebius","site":"Pennsylvania (owned)","ph":"Phase 1","ten":"—","mw":260,"u":"power","tgt":"Oct 2027","stat":"Planned","ev":"1.2 GW at full build."},
+{"co":"Nebius","site":"Alabama, Lappeenranta, Mäntsälä II","ph":"Owned sites","ten":"—","mw":null,"u":"","tgt":"2027","stat":"Under construction","ev":"Owned sites said to be on time or ahead of schedule."},
+{"co":"DLR","site":"Charlotte, NC","ph":"Building 1 + Building 2","ten":"AA-rated hyperscaler (AI inference)","mw":400,"u":"IT","tgt":"n.d.","stat":"Under construction","ev":"200 MW lease signed Q1-26, DLR's largest ever; second 200 MW building to follow."},
+{"co":"DLR","site":"Atlanta, GA","ph":"Development","ten":"—","mw":200,"u":"IT","tgt":"n.d.","stat":"Under construction","ev":"Construction launched Q1-26."}],
+"catalysts":[
+{"d":"2026-12-10","dl":"10 Dec 2026","co":"Riot, Cipher","ev":"ERCOT files its Batch Zero eligibility and community-impact reports with the PUCT.","why":"Decides which ≥75 MW loads can be energised. The energisation pause has been in place since Abbott's 3 Aug directive."},
+{"d":"2026-12-17","dl":"17 Dec 2026","co":"Riot, Cipher","ev":"PUCT open meeting on the ERCOT reports.","why":"A possible lifting of the pause. ERCOT has asked to fast-track 9 data centers (~5 GW)."},
+{"d":"2026-12-31","dl":"Dec 2026","co":"TeraWulf","ev":"CB-4 (168 MW) handover and rent start.","why":"Takes TeraWulf from 102 to 270 MW delivered."},
+{"d":"2026-12-31","dl":"YE 2026","co":"CoreWeave","ev":">1.85 GW active power target.","why":"Measures how fast the backlog converts into active power."},
+{"d":"2026-12-31","dl":"YE 2026","co":"Nebius","ev":"5 GW contracted; >50% of the Vineland Microsoft capacity delivered.","why":"Colocation delays already shifted revenue into 2027."},
+{"d":"2027-02-15","dl":"Feb 2027 (est.)","co":"All","ev":"Q4-26 results and 10-Ks.","why":"Confirm Riot's 10 MW AMD tranche, Cipher's Barber Lake halls and TeraWulf's CB-4."},
+{"d":"2027-03-31","dl":"Q1 2027","co":"TeraWulf, Cipher","ev":"CB-5 phased start; last Barber Lake halls.","why":"Closes out the 2026 contracted backlog."},
+{"d":"2027-09-30","dl":"Sep 2027","co":"Riot","ev":"Corsicana phase 1: 400 MW of pads.","why":"First large rent step, due within 60 days of delivery."},
+{"d":"2027-10-31","dl":"Oct 2027","co":"Nebius","ev":"Pennsylvania phase 1: 260 MW.","why":"First large owned US campus."},
+{"d":"2027-12-31","dl":"2H 2027","co":"TeraWulf, Riot","ev":"Justified first tranche; Rockdale build-to-suit 96 MW.","why":"Both are Anthropic-anchored."}],
+"sources":[
+{"st":"Federal","sites":"All","reg":"SEC EDGAR; FAA Obstruction Evaluation (cranes and structures)","air":"EPA ECHO; EPA Clean Air Act data center page","grid":"ISO queues (ERCOT, PJM, MISO, SPP, NYISO); FERC eLibrary","chk":"Partly","url":"https://www.epa.gov/node/298352"},
+{"st":"Texas","sites":"Riot Rockdale & Corsicana; Cipher Black Pearl, Barber Lake, Stingray","reg":"TDLR TABS (cost, sq ft, dates, status); county appraisal districts","air":"TCEQ Central Registry, public notices, pending NSR / Title V","grid":"ERCOT large-load reports, Batch Zero; PUCT docket 59220","chk":"Yes, Dec 2026","url":"https://www.tdlr.texas.gov/TABS"},
+{"st":"New York","sites":"TeraWulf Lake Mariner (Barker), Cayuga","reg":"Town planning boards; SEQRA filings","air":"NYSDEC permits and Environmental Notice Bulletin","grid":"NYISO interconnection queue; NYPSC DMM","chk":"To verify"},
+{"st":"Kentucky","sites":"TeraWulf Justified (Hawesville), Muskie; Riot Paducah","reg":"County fiscal court agendas (incentives, PILOTs)","air":"KY Division for Air Quality","grid":"KY PSC case search; MISO / TVA","chk":"To verify"},
+{"st":"New Jersey","sites":"Nebius / DataOne Vineland","reg":"City of Vineland planning and zoning","air":"NJDEP air permits (Vineland application reported stalled)","grid":"NJBPU; PJM queue","chk":"To verify"},
+{"st":"Missouri / Alabama","sites":"Nebius Independence MO, Kansas City (colo); Birmingham AL","reg":"City and county permits","air":"MoDNR air permits; ADEM eFile","grid":"Missouri PSC (Evergy); Alabama PSC","chk":"To verify"},
+{"st":"Pennsylvania","sites":"Nebius 1.2 GW campus; Homer City","reg":"Municipal permits; county planning","air":"PA DEP eFACTS","grid":"PA PUC; PJM queue","chk":"To verify"},
+{"st":"Virginia","sites":"Loudoun, Prince William, Culpeper, Mecklenburg","reg":"County land-use and permit portals","air":"VA DEQ list of issued air permits for data centers","grid":"SCC (Dominion); PJM","chk":"Yes, Dec 2026","url":"https://www.deq.virginia.gov/news-info/shortcuts/permits/air/issued-air-permits-for-data-centers"},
+{"st":"Georgia","sites":"DLR Atlanta; metro Atlanta campuses","reg":"DCA Developments of Regional Impact portal (data centers an explicit category)","air":"Georgia EPD Air Protection Branch","grid":"Georgia PSC","chk":"Yes, Dec 2026"},
+{"st":"North Carolina","sites":"DLR Charlotte","reg":"Mecklenburg County / city permits","air":"NC DEQ Division of Air Quality","grid":"NCUC (Duke)","chk":"To verify"},
+{"st":"Indiana","sites":"Fort Wayne, New Carlisle, LEAP Lebanon","reg":"Plan commission and BZA agendas","air":"IDEM Permit Status Search; Virtual File Cabinet","grid":"IURC; MISO / PJM","chk":"Yes, Dec 2026","url":"https://apps.idem.in.gov/PermitStatusSearch/"},
+{"st":"Ohio","sites":"New Albany / Columbus","reg":"City building departments","air":"Ohio EPA DAPC (30-day comment on all NSR permits)","grid":"PUCO; PJM","chk":"Partly"},
+{"st":"Arizona / Nevada / Oregon","sites":"Phoenix metro; Reno-TRIC; Hillsboro, The Dalles","reg":"City and county portals","air":"Maricopa County AQD; NDEP / Washoe AQMD; Oregon DEQ","grid":"ACC eDocket; PUCN; Oregon PUC","chk":"To verify"},
+{"st":"Louisiana / Tennessee / Mississippi","sites":"Richland Parish; Memphis; Southaven","reg":"Parish and county permits","air":"LDEQ EDMS; Shelby County Health Dept; MDEQ","grid":"LPSC; TVA; MPSC","chk":"To verify"},
+{"st":"Wisconsin / Iowa / Illinois","sites":"Mount Pleasant; Des Moines; Chicago suburbs","reg":"Village and city permits","air":"WDNR; Iowa DNR; Illinois EPA","grid":"PSC WI ERF; IUB; ICC","chk":"To verify"},
+{"st":"OK / ND / WY / NM","sites":"Pryor; Ellendale; Cheyenne; Doña Ana Co.","reg":"County permits; WY Industrial Siting Council","air":"OK / ND / WY DEQ; NMED","grid":"OCC; ND PSC; WY PSC; NM PRC","chk":"To verify"}]}
+</script>
+
+<script>
+{
+const D=JSON.parse(document.getElementById('tracker-data').textContent);
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>v==null?'—':Number(v).toLocaleString('en-US');
+const link=(t,u)=>u&&/^https:\/\//.test(u)?`<a href="${e(u)}" target="_blank" rel="noopener">${e(t)}</a>`:e(t);
+document.getElementById('stamp').textContent='Last refreshed: '+D.updated;
+document.getElementById('rails').innerHTML=D.companies.map(c=>{
+  const has=c.del!=null, p=has?c.del/c.con*100:0, g=c.guide?c.guide/c.con*100:0;
+  const lab=c.ratioLabel||(has?p.toFixed(1)+'%':'n.d.');
+  const fig=has?`${n(c.del)} / ${n(c.con)} MW`:`~${n(c.guide)} guided / ${n(c.con)} MW`;
+  return `<div class="rail"><b>${e(c.name)}</b><div class="track" title="${e(c.unit)}">${g?`<div class="guide" style="width:${g}%"></div>`:''}<div class="fill" style="width:${p}%"></div></div><div class="num">${e(lab)} · ${e(fig)}<small>${e(c.note)}</small></div></div>`}).join('');
+document.getElementById('figs').innerHTML=D.figures.map(f=>`<div><strong>${e(f.v)}</strong><span>${e(f.l)}</span></div>`).join('');
+const cos=['All',...D.companies.map(c=>c.id)];let cur='All';
+try{const s=localStorage.getItem('dct-co');if(cos.includes(s))cur=s}catch(_){}
+const coF=document.getElementById('coF');
+const drawPh=()=>{
+  coF.innerHTML=cos.map(c=>`<button type="button" data-c="${e(c)}" aria-pressed="${c===cur}">${e(c==='DLR'?'Digital Realty':c)}</button>`).join('');
+  const rows=D.phases.filter(p=>cur==='All'||p.co===cur);
+  document.querySelector('#ph tbody').innerHTML=rows.map(p=>{
+    const k=String(p.stat).split(' ')[0];
+    const mw=p.mw==null?'—':n(p.mw)+(p.u?' '+p.u:'')+(p.dmw!=null?` (${n(p.dmw)} live)`:'');
+    return `<tr><td class="co">${e(p.co==='DLR'?'Digital Realty':p.co)}</td><td>${e(p.site)}</td><td>${e(p.ph)}<div class="ev">${e(p.ten)}</div></td><td class="r">${e(mw)}</td><td>${e(p.tgt)}</td><td><span class="pill s-${e(k)}">${e(p.stat)}</span></td><td class="ev">${link(p.ev,p.url)}</td></tr>`}).join('')||'<tr><td colspan="7">No phases for this filter.</td></tr>';
+};
+coF.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;cur=b.dataset.c;try{localStorage.setItem('dct-co',cur)}catch(_){}drawPh()});
+drawPh();
+document.querySelector('#cat tbody').innerHTML=[...D.catalysts].sort((a,b)=>a.d.localeCompare(b.d)).map(c=>`<tr><td style="white-space:nowrap">${e(c.dl)}</td><td class="co">${e(c.co)}</td><td>${e(c.ev)}</td><td class="ev">${e(c.why)}</td></tr>`).join('');
+document.querySelector('#src tbody').innerHTML=D.sources.map(s=>`<tr><td class="co">${link(s.st,s.url)}</td><td>${e(s.sites)}</td><td>${e(s.reg)}</td><td>${e(s.air)}</td><td>${e(s.grid)}</td><td><span class="pill s-${s.chk.startsWith('Yes')?'Delivered':s.chk==='Partly'?'Partly':'Planned'}">${e(s.chk)}</span></td></tr>`).join('');
+}
+</script>
+</body>
+</html>
